@@ -191,6 +191,25 @@ main{max-width:1280px;margin:0 auto;padding:14px 12px calc(28px + env(safe-area-
 .evol div{background:var(--card2);border-radius:8px;padding:10px 12px;border-left:4px solid var(--ne)}
 .evol div.ok{border-left-color:var(--ok)}.evol div.at{border-left-color:var(--at)}.evol div.cr{border-left-color:var(--cr)}
 .evol b{display:block;font-size:13.5px}.evol span{font-size:12.5px;color:var(--apagado)}
+/* dieta */
+.checks{list-style:none;display:grid;gap:6px}
+.checks label{display:grid;grid-template-columns:22px 1fr auto;gap:10px;align-items:center;padding:9px 10px;border-radius:8px;background:var(--card2);cursor:pointer;font-size:14px}
+.checks input{width:18px;height:18px;accent-color:var(--ok)}
+.checks label:has(input:checked){background:var(--ok-f)}
+.checks label:has(input:checked) .tx{text-decoration:line-through;color:var(--fraco)}
+.checks .q{font:700 13px var(--num);text-align:right;white-space:nowrap}
+.checks .uso{display:block;font-size:11.5px;color:var(--fraco)}
+.compras h3{font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--apagado);margin:14px 0 6px}
+.compras h3:first-child{margin-top:0}
+.barraAcoes{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.btn{font-size:12.5px;font-weight:700;padding:7px 12px;border-radius:7px;background:var(--card2);color:var(--marinho);border:1px solid var(--linha)}
+.btn.pri{background:var(--marinho);color:#fff;border-color:var(--marinho)}
+.refeicao .principal{list-style:none;display:grid;gap:4px;margin-top:6px}
+.refeicao .principal li{display:flex;justify-content:space-between;gap:10px;font-size:14px;padding:6px 0;border-bottom:1px solid var(--grade)}
+.refeicao .principal li span{color:var(--apagado);font-family:var(--num);font-size:12.5px;white-space:nowrap}
+.refeicao ol{margin:6px 0 0 18px;display:grid;gap:6px;font-size:13px;color:var(--apagado)}
+.orient{list-style:none;display:grid;gap:6px;font-size:13.5px}
+.orient li{padding-left:16px;position:relative}.orient li::before{content:"";position:absolute;left:2px;top:8px;width:6px;height:6px;border-radius:2px;background:var(--marinho)}
 
 /* dia do plano */
 .dia{display:grid;grid-template-columns:58px 1fr;gap:12px;padding:12px 0;border-bottom:1px solid var(--grade)}
@@ -251,6 +270,7 @@ details[open] summary{margin-bottom:4px}
     <button class="aba" data-v="forca"><svg viewBox="0 0 24 24"><path d="M6 8v8M18 8v8M3 10v4M21 10v4M6 12h12"/></svg>Força</button>
     <button class="aba" data-v="corrida"><svg viewBox="0 0 24 24"><path d="M13 4a2 2 0 1 0 0 .1M9 21l3-6 3 2v4M7 12l3-3 4 1 2 3 3 1"/></svg>Corrida</button>
     <button class="aba" data-v="natacao"><svg viewBox="0 0 24 24"><path d="M3 18c2 0 2-1.5 4.5-1.5S10 18 12 18s2-1.5 4.5-1.5S19 18 21 18M3 13c2 0 2-1.5 4.5-1.5S10 13 12 13s2-1.5 4.5-1.5S19 13 21 13"/><path d="M8 9l3-3 3 2"/><circle cx="16.5" cy="6" r="1.5"/></svg>Natação</button>
+    <button class="aba" data-v="dieta"><svg viewBox="0 0 24 24"><path d="M7 3v8a2 2 0 0 0 2 2v8M5 3v5M9 3v5M17 21V3c-2 1.5-3 4-3 7s1 4 3 4"/></svg>Dieta</button>
   </nav>
 </header>
 
@@ -362,6 +382,21 @@ details[open] summary{margin-bottom:4px}
     <div class="card c6"><h2>Águas abertas</h2><div id="nAguas"></div></div>
     <div class="card c12"><h2>Sessões em piscina</h2><div class="sessoes" id="nSessoes"></div>
       <p class="nota">O relógio às vezes erra a virada de quem está aprendendo e divide uma piscina em duas. Essas leituras impossíveis são descartadas: "metros válidos" conta só as piscinas com tempo plausível. Aula com educativo, prancha ou nado adaptado também fica registrada e pode deixar o tempo mais lento sem você ter piorado.</p></div>
+  </div>
+</section>
+
+<!-- ================= DIETA ================= -->
+<section class="view oculto" id="v-dieta">
+  <div class="grade">
+    <div class="card c8 st" id="dPlano"></div>
+    <div class="card c4"><h2>Metas de hoje <small id="dMetasSub"></small></h2><ul class="checks" id="dMetas"></ul></div>
+    <div class="secao">Cardápio</div>
+    <div class="c12 grade" id="dRefeicoes" style="gap:12px"></div>
+    <div class="card c4"><h2>Orientações</h2><ul class="orient" id="dOrient"></ul></div>
+    <div class="card c8 compras"><h2>Lista de compras <small id="dComprasSub"></small></h2>
+      <div class="barraAcoes"><div class="periodo" id="dDias" style="box-shadow:none;background:var(--card2)"></div>
+        <button class="btn pri" id="dCopiar">Copiar lista</button><button class="btn" id="dLimpar">Desmarcar tudo</button><span class="nota" id="dCopiado" style="margin:0"></span></div>
+      <div id="dCompras"></div></div>
   </div>
 </section>
 </main>
@@ -1002,12 +1037,70 @@ function renderNatacao(){
       <div class="k">${chip(c, `leitura ${q}%`)}<span>${nf(s.nado_min)} de ${nf(s.total_min)} min</span></div></div>`; }).join("") || `<p class="vazio">Nenhuma sessão em piscina.</p>`;
 }
 
+/* ---------- render: DIETA ---------- */
+let DIAS_COMPRA = +(mem.ler("mieruka-compras-dias") || 7);
+function qtdCompra(it, dias){
+  const t = it.por_dia * dias;
+  if (it.un === "kg") return t < 1 ? `${nf(Math.max(50, Math.ceil(t * 1000 / 50) * 50))} g` : `${nf(Math.ceil(t * 10) / 10, 1)} kg`;
+  const n = Math.ceil(t - 1e-9);
+  if (it.item === "Ovos") return `${n} un (${Math.ceil(n / 12)} dz)`;
+  const plural = {"pé": "pés", "maço": "maços", "cabeça": "cabeças"};
+  return `${n} ${n > 1 ? (plural[it.un] || it.un) : it.un}`;
+}
+function lerJSON(k, pad){ try { return JSON.parse(mem.ler(k) || "") || pad; } catch { return pad; } }
+function renderDieta(){
+  const dt_ = D.dieta;
+  if (!dt_) { $("dPlano").innerHTML = `<p class="vazio">Nenhuma dieta cadastrada.</p>`; return; }
+  const av = dt_.avaliacao || {}, [ano, mes] = (dt_.data || "").split("-").map(Number);
+  const meses = ano ? (deIso(HOJE).getFullYear() - ano) * 12 + deIso(HOJE).getMonth() + 1 - mes : null;
+  const velho = meses != null && meses >= 12;
+  const pesoHoje = (D.hoje.dados || {}).peso_kg;
+  $("dPlano").className = "card c8 st " + (velho ? "at" : "ok");
+  $("dPlano").innerHTML = `<h2>Plano nutricional <small>${esc(dt_.fonte)}</small></h2>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">${chip("ok", "Objetivo: " + dt_.objetivo)}${meses != null ? chip(velho ? "at" : "ok", `plano de ${MESES[mes - 1]}/${String(ano).slice(2)} · ${meses} ${meses === 1 ? "mês" : "meses"}`) : ""}</div>
+    <div class="mini3" style="grid-template-columns:repeat(auto-fit,minmax(110px,1fr))">
+      <div><b>${nf(av.peso_kg, 1)} kg</b><span>peso na avaliação${pesoHoje ? ` · hoje ${nf(pesoHoje, 1)}` : ""}</span></div>
+      <div><b>${nf(av.gordura_pct)}%</b><span>gordura</span></div><div><b>${nf(av.massa_muscular_pct)}%</b><span>massa muscular</span></div>
+      <div><b>${nf(av.cintura_cm)} cm</b><span>cintura</span></div><div><b>${nf(av.basal_kcal)}</b><span>kcal basais/dia</span></div></div>
+    ${velho ? `<p class="nota">A avaliação tem mais de um ano e de lá para cá entraram 5 dias de musculação, corrida e natação. Vale uma reavaliação com o nutricionista para ajustar as quantidades.</p>` : ""}`;
+  // metas do dia (guardadas só neste aparelho)
+  const chaveM = "mieruka-metas-" + iso(new Date()), feitas = lerJSON(chaveM, {});
+  $("dMetas").innerHTML = (dt_.metas_diarias || []).map(([k, t]) => `<li><label><input type="checkbox" data-m="${k}" ${feitas[k] ? "checked" : ""}><span class="tx">${esc(t)}</span><span></span></label></li>`).join("");
+  const atualM = () => { const n = Object.values(lerJSON(chaveM, {})).filter(Boolean).length; $("dMetasSub").textContent = `${n} de ${(dt_.metas_diarias || []).length}`; };
+  $("dMetas").querySelectorAll("input").forEach(i => i.onchange = () => { const f = lerJSON(chaveM, {}); f[i.dataset.m] = i.checked; mem.gravar(chaveM, JSON.stringify(f)); atualM(); });
+  atualM();
+  // refeições
+  $("dRefeicoes").innerHTML = dt_.refeicoes.map(r => `<div class="card c6 refeicao"><h2>${esc(r.nome)}</h2>
+    <ul class="principal">${r.principal.map(([a, q]) => `<li>${esc(a)}<span>${esc(q)}</span></li>`).join("")}</ul>
+    <details><summary>${r.substitutos.length} substitutos</summary><ol>${r.substitutos.map(s => `<li>${esc(s)}</li>`).join("")}</ol></details></div>`).join("");
+  $("dOrient").innerHTML = (dt_.orientacoes || []).map(o => `<li>${esc(o)}</li>`).join("");
+  // lista de compras
+  const C = dt_.compras || {secoes: []}, marc = lerJSON("mieruka-compras", {});
+  $("dDias").innerHTML = [[7, "1 semana"], [14, "2 semanas"], [30, "1 mês"]].map(([n, t]) => `<button aria-pressed="${n === DIAS_COMPRA}" data-d="${n}">${t}</button>`).join("");
+  $("dDias").querySelectorAll("button").forEach(b => b.onclick = () => { DIAS_COMPRA = +b.dataset.d; mem.gravar("mieruka-compras-dias", DIAS_COMPRA); renderDieta(); });
+  $("dComprasSub").textContent = `cardápio principal · ${DIAS_COMPRA} dias`;
+  $("dCompras").innerHTML = C.secoes.map(s => `<h3>${esc(s.nome)}</h3><ul class="checks">${s.itens.map(it =>
+      `<li><label><input type="checkbox" data-c="${esc(it.item)}" ${marc[it.item] ? "checked" : ""}><span class="tx">${esc(it.item)}<span class="uso">${esc(it.uso || "")}</span></span><span class="q">${qtdCompra(it, DIAS_COMPRA)}</span></label></li>`).join("")}</ul>`).join("") +
+    `<p class="nota">${esc(C.nota || "")}</p>` +
+    ((C.opcionais || []).length ? `<details><summary>Se for usar os substitutos</summary><ol>${C.opcionais.map(([r, t]) => `<li><b>${esc(r)}:</b> ${esc(t)}</li>`).join("")}</ol></details>` : "");
+  $("dCompras").querySelectorAll("input").forEach(i => i.onchange = () => { const m = lerJSON("mieruka-compras", {}); m[i.dataset.c] = i.checked; mem.gravar("mieruka-compras", JSON.stringify(m)); });
+  $("dLimpar").onclick = () => { mem.apagar("mieruka-compras"); renderDieta(); };
+  $("dCopiar").onclick = async () => {
+    const m = lerJSON("mieruka-compras", {});
+    const txt = `Lista de compras (${DIAS_COMPRA} dias)\n` + C.secoes.map(s => { const its = s.itens.filter(it => !m[it.item]);
+      return its.length ? `\n${s.nome}\n` + its.map(it => `- ${it.item}: ${qtdCompra(it, DIAS_COMPRA)}`).join("\n") : ""; }).join("");
+    try { await navigator.clipboard.writeText(txt); $("dCopiado").textContent = "Copiada. Cole no WhatsApp ou nas notas."; }
+    catch { $("dCopiado").textContent = "Não consegui copiar neste navegador."; }
+    setTimeout(() => $("dCopiado").textContent = "", 4000);
+  };
+}
+
 /* ---------- geral ---------- */
 function renderTudo(){
   montarSerie();
   const g = D.gerado_em ? new Date(D.gerado_em) : null;
   $("tAtual").innerHTML = g ? `atualizado<br>${String(g.getDate()).padStart(2,"0")}/${MESES[g.getMonth()]} ${String(g.getHours()).padStart(2,"0")}:${String(g.getMinutes()).padStart(2,"0")}` : "";
-  for (const [f, nome] of [[renderHoje, "hoje"], [renderPlano, "plano"], [renderSaude, "saude"], [renderForca, "forca"], [renderCorrida, "corrida"], [renderNatacao, "natacao"]]) {
+  for (const [f, nome] of [[renderHoje, "hoje"], [renderPlano, "plano"], [renderSaude, "saude"], [renderForca, "forca"], [renderCorrida, "corrida"], [renderNatacao, "natacao"], [renderDieta, "dieta"]]) {
     try { f(); } catch (e) { console.error("falha ao montar", nome, e); }
   }
   avisoNovo();
